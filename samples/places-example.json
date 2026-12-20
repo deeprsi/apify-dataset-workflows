@@ -1,0 +1,61 @@
+{
+  "keys": [
+    "placeId"
+  ],
+  "previous": [
+    {
+      "placeId": "sample-n1"
+    },
+    {
+      "placeId": "sample-returning"
+    },
+    {
+      "placeId": "sample-absent"
+    }
+  ],
+  "sources": [
+    {
+      "name": "north",
+      "rows": [
+        {
+          "placeId": "sample-n1",
+          "title": "Harbor Bakery",
+          "street": "1 Demo Road"
+        },
+        {
+          "placeId": "sample-n2",
+          "title": "Harbor Bakery",
+          "street": "2 Demo Road"
+        },
+        {
+          "placeId": "sample-returning",
+          "title": "Cloud Fern Studio",
+          "street": "3 Demo Road"
+        },
+        {
+          "placeId": "sample-c1",
+          "title": "Juniper Books",
+          "street": "4 Demo Road",
+          "totalScore": 4.8
+        }
+      ]
+    },
+    {
+      "name": "center",
+      "rows": [
+        {
+          "placeId": "sample-n2",
+          "title": "Harbor Bakery",
+          "street": "2 Demo Road",
+          "categoryName": "Bakery"
+        },
+        {
+          "placeId": "sample-c1",
+          "title": "Juniper Books",
+          "street": "4 Demo Road",
+          "totalScore": 4.7
+        }
+      ]
+    }
+  ]
+}

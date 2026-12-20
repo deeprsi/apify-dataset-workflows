@@ -1,0 +1,199 @@
+{
+  "name": "Find unseen Google Maps places across overlapping exports and preserve earlier IDs",
+  "nodes": [
+    {
+      "id": "start",
+      "name": "Check a batch",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "data",
+      "name": "Current areas and seen IDs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        250,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"keys\": [\n    \"placeId\"\n  ],\n  \"previous\": [\n    {\n      \"placeId\": \"sample-n1\"\n    },\n    {\n      \"placeId\": \"sample-returning\"\n    },\n    {\n      \"placeId\": \"sample-absent\"\n    }\n  ],\n  \"sources\": [\n    {\n      \"name\": \"north\",\n      \"rows\": [\n        {\n          \"placeId\": \"sample-n1\",\n          \"title\": \"Harbor Bakery\",\n          \"street\": \"1 Demo Road\"\n        },\n        {\n          \"placeId\": \"sample-n2\",\n          \"title\": \"Harbor Bakery\",\n          \"street\": \"2 Demo Road\"\n        },\n        {\n          \"placeId\": \"sample-returning\",\n          \"title\": \"Cloud Fern Studio\",\n          \"street\": \"3 Demo Road\"\n        },\n        {\n          \"placeId\": \"sample-c1\",\n          \"title\": \"Juniper Books\",\n          \"street\": \"4 Demo Road\",\n          \"totalScore\": 4.8\n        }\n      ]\n    },\n    {\n      \"name\": \"center\",\n      \"rows\": [\n        {\n          \"placeId\": \"sample-n2\",\n          \"title\": \"Harbor Bakery\",\n          \"street\": \"2 Demo Road\",\n          \"categoryName\": \"Bakery\"\n        },\n        {\n          \"placeId\": \"sample-c1\",\n          \"title\": \"Juniper Books\",\n          \"street\": \"4 Demo Road\",\n          \"totalScore\": 4.7\n        }\n      ]\n    }\n  ]\n}",
+        "options": {}
+      }
+    },
+    {
+      "id": "compare",
+      "name": "Compare on Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/GeC5XKcBOjhf1NbHO/run-sync-get-dataset-items?maxTotalChargeUsd=0.01&timeout=90",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 100000
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "history",
+      "name": "Prepare next history",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        820,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n Code node, run once for all items. Input history contains keys only.\nconst input = $('Current areas and seen IDs').first().json;\nif (!Array.isArray(input.previous) || input.previousDatasetId != null ||\n    input.keys?.length !== 1 || input.keys[0] !== 'placeId') {\n  throw new Error('Supply previous as a placeId array, use placeId as the only match key and omit previousDatasetId.');\n}\nconst seen = new Set();\nfor (const entry of input.previous) {\n  const id = entry?.placeId;\n  if (typeof id !== 'string' || !id.trim() || Object.keys(entry).length !== 1 || seen.has(id.trim())) {\n    throw new Error('Each entry in previous must contain one distinct, nonempty text placeId.');\n  }\n  seen.add(id.trim());\n}\nconst historySize = seen.size;\nconst added = [], review = [], returned = new Set();\nlet known = 0;\nfor (const item of $input.all()) {\n  const row = item.json;\n  if (!Object.keys(row).length) continue;\n  const { _merge, ...place } = row;\n  const id = place.placeId;\n  if (typeof id !== 'string' || !id || id !== id.trim() || !_merge || returned.has(id)) {\n    throw new Error('Expected a single merged output row for each string placeId. Keep your old history.');\n  }\n  returned.add(id);\n  const isNew = _merge.status === 'added';\n  if (!['added','changed','unchanged'].includes(_merge.status) || isNew === seen.has(id)) {\n    throw new Error('Comparison status does not match the input history. Do not replace your old history.');\n  }\n  if (_merge.conflict) {\n    review.push({ placeId: id, matchedBefore: !isNew, sources: _merge.refs });\n  } else if (isNew) {\n    added.push(place);\n    seen.add(id);\n  } else {\n    known++;\n  }\n}\nreturn [{\n  json: {\n    priorKeys: historySize, currentUnique: returned.size,\n    knownWithoutConflict: known, newCount: added.length, reviewCount: review.length,\n    newPlaces: added, needsReview: review,\n    proposedHistory: [...seen].map(placeId => ({ placeId }))\n  }\n}];\n"
+      }
+    },
+    {
+      "id": "new",
+      "name": "Unseen places",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1110,
+        -130
+      ],
+      "parameters": {
+        "fieldToSplitOut": "newPlaces",
+        "options": {}
+      }
+    },
+    {
+      "id": "check",
+      "name": "Review conflicts",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1110,
+        130
+      ],
+      "parameters": {
+        "fieldToSplitOut": "needsReview",
+        "options": {}
+      }
+    },
+    {
+      "id": "overview",
+      "name": "Use a cumulative list",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -670,
+        -340
+      ],
+      "parameters": {
+        "color": 1,
+        "width": 530,
+        "height": 755,
+        "content": "### How it works\nFind business locations you have never seen in earlier exports. Run manually with overlapping area results and a cumulative list of place IDs. Conflicting rows go to review. A returning shop stays known, even when it was absent from the most recent export. A new ID does not establish when the business opened.\n\n### Setup\n1. Select your saved Apify Bearer Auth credential in Compare on Apify. We maintain this paid Actor. The sample writes four rows for $0.002. The Actor cap is $0.01 per execution, enough for twenty output rows at the listed rate.\n2. Run the fictional example. Expect one unseen branch and one conflict. Inspect Prepare next history. It retains the absent shop and excludes unresolved new IDs.\n3. After reviewing the output and Apify ISSUES, copy proposedHistory into previous for the next run. Keep a backup. No data is saved to an external list automatically. This workflow compares exports and does not reduce earlier scraping fees."
+      }
+    },
+    {
+      "id": "input",
+      "name": "Compare the current batch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -210
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 780,
+        "height": 460,
+        "content": "## Compare the current batch\nSupply previous as a list of objects containing only placeId. Replace sources with your own rows or use datasetIds for completed current exports. Keep the match key unchanged."
+      }
+    },
+    {
+      "id": "out",
+      "name": "Review the history before reuse",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        -310
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 620,
+        "height": 680,
+        "content": "## Review before replacing history\nCheck the conflict branch first. Only promote IDs after handling new rows. Keep previous data if the run fails or the history looks incomplete. This workflow makes no automatic writes to a CRM."
+      }
+    }
+  ],
+  "connections": {
+    "Check a batch": {
+      "main": [
+        [
+          {
+            "node": "Current areas and seen IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Current areas and seen IDs": {
+      "main": [
+        [
+          {
+            "node": "Compare on Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare on Apify": {
+      "main": [
+        [
+          {
+            "node": "Prepare next history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare next history": {
+      "main": [
+        [
+          {
+            "node": "Unseen places",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Review conflicts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

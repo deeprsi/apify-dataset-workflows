@@ -2,7 +2,18 @@
 
 [中文说明](docs/zh-CN.md) · [Download the offline CSV tool](https://github.com/deeprsi/apify-dataset-workflows/releases/latest/download/compare-prices.html) · [Get the n8n workflow](workflows/compare-sku-prices.json)
 
-Compare yesterday’s product export with today’s. Choose a free browser tool for local CSV files or a manual n8n workflow for Apify datasets. The examples use invented products and places.
+Compare yesterday’s product export with today’s or check overlapping location exports. The examples use invented products and places.
+
+| Task | Start here | Actor charge for one sample run |
+| --- | --- | ---: |
+| Compare two CSV files on your device | [Offline browser tool](#compare-two-csv-files-offline) | Free |
+| Keep only changed prices in n8n | [SKU workflow](docs/n8n.md) | $0.0015 |
+| Separate price drops from currency and variant changes | [Amazon offer workflow](docs/amazon-price-drops.md) | $0.005 |
+| Find new places without forgetting older locations | [Google Maps export workflow](docs/unseen-map-places.md) | $0.002 |
+
+The three n8n workflows use the paid Apify Actor we maintain. The files are free to inspect. All workflows start manually and cap the Actor at $0.01 per execution.
+
+### Example price comparison
 
 | SKU | Previous | Current | Result | Sent by the n8n filter |
 | --- | ---: | ---: | --- | --- |
@@ -44,6 +55,10 @@ The workflow uses a manual trigger, an Edit Fields node, one HTTP Request and a 
 ## Review Amazon price drops by ASIN
 
 For exports with a nested price such as `{"value":99,"currency":"USD"}`, use the [Amazon offer workflow](workflows/compare-amazon-offers.json) and [step-by-step guide](docs/amazon-price-drops.md). It separates lower prices from changed currencies, changed variants, missing amounts and conflicting rows. The manual sample sends ten output rows through the paid Actor for $0.005 at the listed rate. Expect one drop and six rows for review.
+
+## Find new places across Google Maps exports
+
+Use the [cumulative place ID workflow](workflows/unseen-map-places.json) to tell a previously unseen branch from a location that was missing in the last export. It preserves known IDs, combines overlapping areas and separates conflicting rows for review. The [two-pass walkthrough](docs/unseen-map-places.md) uses fictional data and costs $0.002 per pass at the listed Actor rate.
 
 ## More Apify input examples
 
