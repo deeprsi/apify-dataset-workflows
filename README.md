@@ -47,10 +47,13 @@ For exports with a nested price such as `{"value":99,"currency":"USD"}`, use the
 
 ## More Apify input examples
 
+[Choose a match key, handle conflicting values and check the output](docs/merge-exports.md).
+
 | Task | Input file | Expected result |
 | --- | --- | --- |
 | [Merge inventory CSVs by SKU](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff/examples/merge-inventory-csv-by-sku) | [JSON](samples/merge-inventory-csv-by-sku.json) | Four rows become three. A1 keeps price 99, gains stock 4 and flags a competing price of 109. |
 | [Compare product prices](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff/examples/compare-product-prices-by-sku) | [JSON](samples/compare-product-prices-by-sku.json) | A1 drops from 105 to 99. |
 | [Deduplicate Google Maps exports by place ID](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff/examples/deduplicate-google-maps-by-place-id) | [JSON](samples/deduplicate-google-maps-by-place-id.json) | Overlapping results merge. Two branches with the same name and different IDs remain separate. |
+| [Deduplicate job postings](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff/examples/deduplicate-job-postings-by-company-id-location) | [JSON](samples/deduplicate-job-postings-by-company-id-location.json) | Keep the same job ID in different cities or at different companies. The matching rows combine listing and application links. |
 
 Use only data you have permission to process. When asking for help in [Issues](https://github.com/deeprsi/apify-dataset-workflows/issues), include the tool or n8n version, the expected result and a minimal fictional example. Keep real exports, tokens, private dataset IDs and execution logs out of public issues.

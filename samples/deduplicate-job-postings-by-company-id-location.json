@@ -1,0 +1,36 @@
+{
+  "keys": [
+    "companyName",
+    "id",
+    "location"
+  ],
+  "urlFields": [
+    "url",
+    "applyUrl"
+  ],
+  "sources": [
+    {
+      "name": "first-export",
+      "rows": [
+        {
+          "companyName": "Fable Orchard",
+          "id": "07",
+          "title": "Data Analyst",
+          "location": "Boston",
+          "url": "https://jobs.example.org/07/boston?utm_source=board&lang=en"
+        },
+        {
+          "companyName": "Fable Orchard",
+          "id": "07",
+          "title": "Data Analyst",
+          "location": "Austin",
+          "url": "https://jobs.example.org/07/austin"
+        }
+      ]
+    },
+    {
+      "name": "second-export",
+      "csv": "companyName,id,title,location,url,applyUrl\nFable Orchard,07,Data Analyst,Boston,https://jobs.example.org/07/boston?lang=en,https://apply.example.org/07?utm_source=other\nMica Harbor,07,Data Analyst,Boston,https://jobs.example.org/mica/07,https://apply.example.org/mica/07"
+    }
+  ]
+}

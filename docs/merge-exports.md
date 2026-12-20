@@ -1,0 +1,52 @@
+# Merge overlapping exports without losing distinct rows
+
+Use these self-contained examples to test a match key before trusting it with a full export. The sample records are fictional. You can inspect them without an account. Each linked **Run example** opens the paid Apify Actor we maintain. Each sample produces three output rows for $0.0015 at $0.50 per thousand. Check the current price before running a larger job.
+
+## SKU across inventory files
+
+[Input JSON](../samples/merge-inventory-csv-by-sku.json) · [Run example](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff/examples/merge-inventory-csv-by-sku)
+
+One file has a product identifier named `sku`. The second uses `code`. Map the second source with `{"code":"sku"}`, then match by `sku`. Put the authoritative catalog first.
+
+| SKU | Catalog | Warehouse | Result |
+| --- | --- | --- | --- |
+| A1 | Desk at 99 | Price 109 and stock 4 | Keep 99, add stock 4 and flag the conflicting price. |
+| B2 | Lamp at 25 | — | Keep B2. |
+| C3 | — | Price 60 and stock 2 | Add C3. |
+
+The audit flag on A1 should be true. In **ISSUES**, look for both 99 and 109. If stores can reuse a SKU, add your store identifier to the keys. Keep zero-padded identifiers as strings.
+
+## Place ID across overlapping areas
+
+[Input JSON](../samples/deduplicate-google-maps-by-place-id.json) · [Run example](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff/examples/deduplicate-google-maps-by-place-id)
+
+A name alone would merge both Harbor Bakery branches. In the sample, `sample-n1` and `sample-n2` represent different locations. The same `sample-n1` appears in two area exports. Matching by `placeId` gives three places from four rows.
+
+| ID | Result |
+| --- | --- |
+| sample-n1 | Keep rating 4.6, add Bakery and flag 4.7 for review. |
+| sample-n2 | Keep the other Harbor Bakery branch at a different street. |
+| sample-c1 | Keep Juniper Books. |
+
+Check the source schema first. The [Compass](https://apify.com/compass/crawler-google-places) and [Kaix](https://apify.com/kaix/google-maps-places-scraper) examples show a placeId field. A file with `place_id` would need a mapping. Rows with missing IDs go to **ISSUES**. Do not guess their identity from a shared brand or phone number.
+
+## Job postings with the same title
+
+[Input JSON](../samples/deduplicate-job-postings-by-company-id-location.json) · [Run example](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff/examples/deduplicate-job-postings-by-company-id-location)
+
+The example uses three matching fields from two exports from the same job board.
+
+```json
+{
+  "keys": ["companyName", "id", "location"],
+  "urlFields": ["url", "applyUrl"]
+}
+```
+
+Two input rows for Fable Orchard, 07, Boston combine into one. The listing URL keeps its language parameter, while the application link loses its tracking parameter. Fable Orchard in Austin stays separate. Mica Harbor in Boston also stays separate, even with the same job ID and title.
+
+Use the general preset when both `url` and `applyUrl` exist. Mapping both fields into one would create a duplicate column and reject the row. The jobs preset is useful for a feed with `jobId`, `jobTitle` and `applyUrl` when the canonical names are absent. Across platforms, include a stable board identifier because different boards can reuse the same ID.
+
+## Check your first output
+
+In the run results, inspect **SUMMARY** for rejected rows, **ISSUES** for conflicts, and **Audit trail** for source positions. **CLEAN.csv** omits audit metadata. Keep the original run when investigating mismatches. Start with a small redacted input you have permission to process. Share only invented rows in public questions.
