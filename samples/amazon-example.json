@@ -1,0 +1,179 @@
+{
+  "keys": [
+    "asin"
+  ],
+  "urlFields": [
+    "url"
+  ],
+  "sources": [
+    {
+      "name": "current",
+      "rows": [
+        {
+          "asin": "DEMO000001",
+          "url": "https://shop.example.com/dp/1",
+          "price": {
+            "value": 99,
+            "currency": "USD"
+          }
+        },
+        {
+          "asin": "DEMO000002",
+          "url": "https://shop.example.com/dp/2",
+          "price": {
+            "value": 25,
+            "currency": "USD"
+          }
+        },
+        {
+          "asin": "DEMO000003",
+          "url": "https://shop.example.com/dp/3",
+          "price": {
+            "value": 80,
+            "currency": "CAD"
+          }
+        },
+        {
+          "asin": "DEMO000004",
+          "url": "https://shop.example.com/dp/4",
+          "price": {
+            "value": 42,
+            "currency": "USD"
+          }
+        },
+        {
+          "asin": "DEMO000005",
+          "url": "https://shop.example.com/dp/5"
+        },
+        {
+          "asin": "DEMO000006",
+          "url": "https://shop.example.com/dp/6",
+          "price": {
+            "value": 50,
+            "currency": "USD"
+          },
+          "variantAttributes": {
+            "size": "S"
+          }
+        },
+        {
+          "asin": "DEMO000007",
+          "url": "https://shop.example.com/dp/7",
+          "price": {
+            "value": 90,
+            "currency": "USD"
+          }
+        },
+        {
+          "asin": "DEMO000007",
+          "url": "https://shop.example.com/dp/7",
+          "price": {
+            "value": 95,
+            "currency": "USD"
+          }
+        },
+        {
+          "asin": "DEMO000008",
+          "url": "https://shop.example.ca/dp/8",
+          "price": {
+            "value": 25,
+            "currency": "$"
+          }
+        },
+        {
+          "asin": "DEMO000009",
+          "url": "https://shop.example.com/dp/9",
+          "price": {
+            "value": "15",
+            "currency": "USD"
+          }
+        },
+        {
+          "asin": "DEMO000010",
+          "url": "https://shop.example.com/dp/10",
+          "price": {
+            "value": 55,
+            "currency": "USD"
+          }
+        }
+      ]
+    }
+  ],
+  "previous": [
+    {
+      "asin": "DEMO000001",
+      "url": "https://shop.example.com/dp/1",
+      "price": {
+        "value": 105,
+        "currency": "USD"
+      }
+    },
+    {
+      "asin": "DEMO000002",
+      "url": "https://shop.example.com/dp/2",
+      "price": {
+        "value": 25,
+        "currency": "USD"
+      }
+    },
+    {
+      "asin": "DEMO000003",
+      "url": "https://shop.example.com/dp/3",
+      "price": {
+        "value": 99,
+        "currency": "USD"
+      }
+    },
+    {
+      "asin": "DEMO000005",
+      "url": "https://shop.example.com/dp/5",
+      "price": {
+        "value": 10,
+        "currency": "USD"
+      }
+    },
+    {
+      "asin": "DEMO000006",
+      "url": "https://shop.example.com/dp/6",
+      "price": {
+        "value": 60,
+        "currency": "USD"
+      },
+      "variantAttributes": {
+        "size": "L"
+      }
+    },
+    {
+      "asin": "DEMO000007",
+      "url": "https://shop.example.com/dp/7",
+      "price": {
+        "value": 100,
+        "currency": "USD"
+      }
+    },
+    {
+      "asin": "DEMO000008",
+      "url": "https://shop.example.com/dp/8",
+      "price": {
+        "value": 30,
+        "currency": "$"
+      }
+    },
+    {
+      "asin": "DEMO000009",
+      "url": "https://shop.example.com/dp/9",
+      "price": {
+        "value": 18,
+        "currency": "USD"
+      }
+    },
+    {
+      "asin": "DEMO000010",
+      "url": "https://shop.example.com/dp/10",
+      "price": {
+        "value": 50,
+        "currency": "USD"
+      }
+    }
+  ]
+}

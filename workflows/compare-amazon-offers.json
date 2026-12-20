@@ -1,0 +1,238 @@
+{
+  "name": "Separate comparable Amazon price drops from currency and variant changes",
+  "nodes": [
+    {
+      "id": "start",
+      "name": "Check two exports",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "samples",
+      "name": "Two product exports",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"keys\": [\n    \"asin\"\n  ],\n  \"urlFields\": [\n    \"url\"\n  ],\n  \"sources\": [\n    {\n      \"name\": \"current\",\n      \"rows\": [\n        {\n          \"asin\": \"DEMO000001\",\n          \"url\": \"https://shop.example.com/dp/1\",\n          \"price\": {\n            \"value\": 99,\n            \"currency\": \"USD\"\n          }\n        },\n        {\n          \"asin\": \"DEMO000002\",\n          \"url\": \"https://shop.example.com/dp/2\",\n          \"price\": {\n            \"value\": 25,\n            \"currency\": \"USD\"\n          }\n        },\n        {\n          \"asin\": \"DEMO000003\",\n          \"url\": \"https://shop.example.com/dp/3\",\n          \"price\": {\n            \"value\": 80,\n            \"currency\": \"CAD\"\n          }\n        },\n        {\n          \"asin\": \"DEMO000004\",\n          \"url\": \"https://shop.example.com/dp/4\",\n          \"price\": {\n            \"value\": 42,\n            \"currency\": \"USD\"\n          }\n        },\n        {\n          \"asin\": \"DEMO000005\",\n          \"url\": \"https://shop.example.com/dp/5\"\n        },\n        {\n          \"asin\": \"DEMO000006\",\n          \"url\": \"https://shop.example.com/dp/6\",\n          \"price\": {\n            \"value\": 50,\n            \"currency\": \"USD\"\n          },\n          \"variantAttributes\": {\n            \"size\": \"S\"\n          }\n        },\n        {\n          \"asin\": \"DEMO000007\",\n          \"url\": \"https://shop.example.com/dp/7\",\n          \"price\": {\n            \"value\": 90,\n            \"currency\": \"USD\"\n          }\n        },\n        {\n          \"asin\": \"DEMO000007\",\n          \"url\": \"https://shop.example.com/dp/7\",\n          \"price\": {\n            \"value\": 95,\n            \"currency\": \"USD\"\n          }\n        },\n        {\n          \"asin\": \"DEMO000008\",\n          \"url\": \"https://shop.example.ca/dp/8\",\n          \"price\": {\n            \"value\": 25,\n            \"currency\": \"$\"\n          }\n        },\n        {\n          \"asin\": \"DEMO000009\",\n          \"url\": \"https://shop.example.com/dp/9\",\n          \"price\": {\n            \"value\": \"15\",\n            \"currency\": \"USD\"\n          }\n        },\n        {\n          \"asin\": \"DEMO000010\",\n          \"url\": \"https://shop.example.com/dp/10\",\n          \"price\": {\n            \"value\": 55,\n            \"currency\": \"USD\"\n          }\n        }\n      ]\n    }\n  ],\n  \"previous\": [\n    {\n      \"asin\": \"DEMO000001\",\n      \"url\": \"https://shop.example.com/dp/1\",\n      \"price\": {\n        \"value\": 105,\n        \"currency\": \"USD\"\n      }\n    },\n    {\n      \"asin\": \"DEMO000002\",\n      \"url\": \"https://shop.example.com/dp/2\",\n      \"price\": {\n        \"value\": 25,\n        \"currency\": \"USD\"\n      }\n    },\n    {\n      \"asin\": \"DEMO000003\",\n      \"url\": \"https://shop.example.com/dp/3\",\n      \"price\": {\n        \"value\": 99,\n        \"currency\": \"USD\"\n      }\n    },\n    {\n      \"asin\": \"DEMO000005\",\n      \"url\": \"https://shop.example.com/dp/5\",\n      \"price\": {\n        \"value\": 10,\n        \"currency\": \"USD\"\n      }\n    },\n    {\n      \"asin\": \"DEMO000006\",\n      \"url\": \"https://shop.example.com/dp/6\",\n      \"price\": {\n        \"value\": 60,\n        \"currency\": \"USD\"\n      },\n      \"variantAttributes\": {\n        \"size\": \"L\"\n      }\n    },\n    {\n      \"asin\": \"DEMO000007\",\n      \"url\": \"https://shop.example.com/dp/7\",\n      \"price\": {\n        \"value\": 100,\n        \"currency\": \"USD\"\n      }\n    },\n    {\n      \"asin\": \"DEMO000008\",\n      \"url\": \"https://shop.example.com/dp/8\",\n      \"price\": {\n        \"value\": 30,\n        \"currency\": \"$\"\n      }\n    },\n    {\n      \"asin\": \"DEMO000009\",\n      \"url\": \"https://shop.example.com/dp/9\",\n      \"price\": {\n        \"value\": 18,\n        \"currency\": \"USD\"\n      }\n    },\n    {\n      \"asin\": \"DEMO000010\",\n      \"url\": \"https://shop.example.com/dp/10\",\n      \"price\": {\n        \"value\": 50,\n        \"currency\": \"USD\"\n      }\n    }\n  ]\n}",
+        "options": {}
+      }
+    },
+    {
+      "id": "compare",
+      "name": "Compare on Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/GeC5XKcBOjhf1NbHO/run-sync-get-dataset-items?maxTotalChargeUsd=0.01&timeout=90",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 100000
+        }
+      }
+    },
+    {
+      "id": "classify",
+      "name": "Check offer and currency",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        820,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// n8n Code node. Run once per item. No network access or external libraries.\nconst row = $json;\nconst audit = row._merge;\nif (!audit || !audit.delta) throw new Error('Expected a comparison row with _merge.delta from Apify.');\nconst changes = audit.delta;\nconst current = row.price;\nconst previous = changes.price ? changes.price.before : current;\nconst amount = p => p && typeof p.value === 'number' && Number.isFinite(p.value) && p.value > 0 ? p.value : null;\nconst currency = p => p && typeof p.currency === 'string' ? p.currency.trim() : '';\nconst before = amount(previous);\nconst after = amount(current);\nconst result = {\n  asin: row.asin, status: 'review', reason: '', previousPrice: before, currentPrice: after,\n  previousCurrency: currency(previous), currency: currency(current), saving: null, percentOff: null\n};\nif (audit.conflict) {\n  result.reason = 'conflicting_current_rows';\n} else if (audit.status === 'added') {\n  result.status = 'new';\n  result.reason = 'no_prior_match';\n  result.previousPrice = null;\n  result.previousCurrency = '';\n} else if (!['changed', 'unchanged'].includes(audit.status)) {\n  result.reason = 'missing_baseline';\n  result.previousPrice = null;\n  result.previousCurrency = '';\n} else if (!row.url || typeof row.url !== 'string' || !/^https?:\\/\\/[^/\\s]+\\//i.test(row.url) || changes.url) {\n  result.reason = 'missing_or_changed_url';\n} else if (['variantAttributes','variantId','size','color','sellerId','seller','packSize','unit','marketplace'].some(k => changes[k])) {\n  result.reason = 'offer_details_changed';\n} else if (before === null || after === null) {\n  result.reason = 'missing_or_invalid_price';\n} else if (!result.currency || result.currency !== result.previousCurrency) {\n  result.reason = 'missing_or_changed_currency';\n} else if (after < before) {\n  result.status = 'drop';\n  result.reason = 'comparable_lower_price';\n  result.saving = Number((before - after).toFixed(6));\n  result.percentOff = Number(((before - after) * 100 / before).toFixed(2));\n} else {\n  result.status = after === before ? 'unchanged' : 'increase';\n  result.reason = 'no_drop';\n}\nreturn { json: result };\n"
+      }
+    },
+    {
+      "id": "select-drop",
+      "name": "Comparable price drops",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        -110
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "status-drop",
+              "leftValue": "={{ $json.status === 'drop' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "select-review",
+      "name": "Needs manual review",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        110
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "status-review",
+              "leftValue": "={{ $json.status === 'review' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "guide",
+      "name": "How to use this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -670,
+        -340
+      ],
+      "parameters": {
+        "color": 1,
+        "width": 530,
+        "height": 750,
+        "content": "### How it works\nCompare two completed Amazon product exports from the same marketplace. Run the workflow manually. The example matches products by ASIN, checks nested prices and separates likely price drops from records that need human review. It uses fictional rows. Expect one drop from 105 to 99 and six review items. No alert is sent.\n\n### Setup\n1. Create a Bearer Auth credential in n8n with an Apify API token. Select it in Compare on Apify.\n2. Execute the sample. We maintain the paid Apify Actor. It writes ten rows for $0.005 at $0.50 per 1,000 output rows. The request caps the Actor cost at $0.01, enough for twenty rows at this price.\n3. In Two product exports, replace the sample with your datasetIds, previousDatasetId, keys and urlFields. Use completed datasets, one previous row per child ASIN, a stable URL and a price object with numeric value and currency.\n\n### Customization\nConnect a destination after Comparable price drops only after checking both outputs. Review Apify ISSUES for rejected rows before acting on the results."
+      }
+    },
+    {
+      "id": "input",
+      "name": "Input and comparison",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -230
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 780,
+        "height": 470,
+        "content": "## Match the same product\nUse one marketplace. Replace the whole sample with your completed dataset IDs.\n\n\n{\"datasetIds\":[\"CURRENT_DATASET_ID\"],\"previousDatasetId\":\"PREVIOUS_DATASET_ID\",\"keys\":[\"asin\"],\"urlFields\":[\"url\"]}"
+      }
+    },
+    {
+      "id": "output",
+      "name": "Interpretation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        740,
+        -320
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 620,
+        "height": 660,
+        "content": "## Check both outputs\nTop collects comparable drops. Bottom flags conflicts and missing or changed offer details. Inspect the code node for new, unchanged and more expensive items. All Actor output rows count toward billing."
+      }
+    }
+  ],
+  "connections": {
+    "Check two exports": {
+      "main": [
+        [
+          {
+            "node": "Two product exports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Two product exports": {
+      "main": [
+        [
+          {
+            "node": "Compare on Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare on Apify": {
+      "main": [
+        [
+          {
+            "node": "Check offer and currency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check offer and currency": {
+      "main": [
+        [
+          {
+            "node": "Comparable price drops",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Needs manual review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

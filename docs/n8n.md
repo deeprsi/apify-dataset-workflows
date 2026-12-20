@@ -25,7 +25,7 @@ In **Two SKU snapshots**, replace the entire JSON value with the following objec
 
 The earlier dataset must have one row per key. If it contains duplicates, merge it first and select the merged dataset as the baseline. For feeds where SKU can repeat, use a composite key such as `["shop", "sku", "currency"]` when those fields are present. If your files use `item_code` and `sale_price`, add `"aliases": {"item_code":"sku","sale_price":"price"}` to apply the same names to both datasets.
 
-Use comparable prices with consistent currency, units and types. Numeric 9 and text "9" are different values. The filter assumes a single price value per SKU. For nested prices, project the desired amount and currency into separate columns before comparing.
+Use comparable prices with consistent currency, units and types. Numeric 9 and text "9" are different values. The filter assumes a single price value per SKU. For nested prices with an ASIN, use the [offer comparison workflow](amazon-price-drops.md).
 
 ## Understand the cap and results
 

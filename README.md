@@ -41,6 +41,10 @@ The workflow uses a manual trigger, an Edit Fields node, one HTTP Request and a 
 
 **Cost and data flow** — We maintain the [paid Apify Actor](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff) used by this workflow. Running the workflow sends the input to Apify. The Actor charges $0.50 per 1,000 unique output rows, including unchanged rows. The sample writes three rows for $0.0015 before n8n filters them down to one. The template sets an Actor budget of $0.01 per execution. Confirm current pricing and any separate n8n hosting costs before running. The offline HTML tool does not call the Actor.
 
+## Review Amazon price drops by ASIN
+
+For exports with a nested price such as `{"value":99,"currency":"USD"}`, use the [Amazon offer workflow](workflows/compare-amazon-offers.json) and [step-by-step guide](docs/amazon-price-drops.md). It separates lower prices from changed currencies, changed variants, missing amounts and conflicting rows. The manual sample sends ten output rows through the paid Actor for $0.005 at the listed rate. Expect one drop and six rows for review.
+
 ## More Apify input examples
 
 | Task | Input file | Expected result |

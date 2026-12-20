@@ -27,3 +27,7 @@ https://raw.githubusercontent.com/deeprsi/apify-dataset-workflows/main/workflows
 此工作流调用我们维护的[付费 Apify 工具](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff)，数据会发送到 Apify。每 1,000 条去重后输出收费 0.50 美元，未变化的输出也计费。示例输出 3 条，费用为 0.0015 美元，之后才由 n8n 筛成 1 条。模板单次调用上限设为 0.01 美元，按当前价格最多 20 条输出。运行前请核对平台实时定价及 n8n 自身费用。
 
 公开反馈时请只用虚构样例，不要贴真实数据、私有数据集 ID、令牌或运行日志。
+
+## 区分 Amazon 降价、换币种和换规格
+
+如果导出的价格长得像 `{"value":99,"currency":"USD"}`，可用[第二份工作流](../workflows/compare-amazon-offers.json)和[导入说明](amazon-price-drops.md)。请确保两个数据集来自同一站点，且每个子 ASIN 对应一个可比的报价。它会把币种、商品链接或已提供的规格字段发生变化、价格缺失、数据冲突等记录送入复核分支。示例输出 10 条，按当前定价为 0.005 美元。预计 1 条可比降价、6 条待复核。其余 3 条分别为新增、未变和涨价。工作流不会采集 Amazon 页面或自动发送通知。
