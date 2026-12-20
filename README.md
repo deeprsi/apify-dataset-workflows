@@ -7,11 +7,12 @@ Compare yesterday’s product export with today’s or check overlapping locatio
 | Task | Start here | Actor charge for one sample run |
 | --- | --- | ---: |
 | Compare two CSV files on your device | [Offline browser tool](#compare-two-csv-files-offline) | Free |
+| Clean a finished Apify dataset without n8n | [Pick a dataset and match key](docs/merge-exports.md#use-a-finished-apify-dataset) | $0.0015 for 3 places |
 | Keep only changed prices in n8n | [SKU workflow](docs/n8n.md) | $0.0015 |
 | Separate price drops from currency and variant changes | [Amazon offer workflow](docs/amazon-price-drops.md) | $0.005 |
 | Find new places without forgetting older locations | [Google Maps export workflow](docs/unseen-map-places.md) | $0.002 |
 
-The three n8n workflows use the paid Apify Actor we maintain. The files are free to inspect. All workflows start manually and cap the Actor at $0.01 per execution.
+The dataset guide and three n8n workflows use the [paid Apify Actor we maintain](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff). The files are free to inspect. All three n8n workflows start manually and cap the Actor at $0.01 per execution. Direct runs on Apify have their own spending limit.
 
 ### Example price comparison
 

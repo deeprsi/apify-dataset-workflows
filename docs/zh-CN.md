@@ -34,6 +34,10 @@ https://raw.githubusercontent.com/deeprsi/apify-dataset-workflows/main/workflows
 
 ## 合并清单时怎样选匹配列
 
+如果数据已经在 Apify 中，可以直接打开[控制台中的工具](https://console.apify.com/actors/GeC5XKcBOjhf1NbHO)，从空白输入开始，关闭演示，选择已完成的输出数据集。把 **Match by** 改为对应的列名。门店示例要用 `placeId`，保留默认的 `id` 会导致四行全部被拒绝。运行后请看 **SUMMARY** 和 **ISSUES**，确认没有漏行再使用结果。
+
+在 [Apify 集成表单](merge-exports.md#input-for-an-apify-integration)里，上游数据集变量会预填。每次触发都可能收费，需单独检查预算。直接运行和 Apify 集成都不沿用 n8n 模板的 0.01 美元上限。示例用模拟数据集 ID 做了本地验证。
+
 [合并操作指南](merge-exports.md)提供三个例子。合并库存时，先把不同文件的货号列对齐。合并地图结果时，优先使用稳定的地点 ID，别把同名分店合并。合并同一招聘平台的导出时，示例把公司、岗位编号和城市合起来匹配，并分别保留职位页和申请网址。不同平台的岗位编号可能重复，跨平台比较前请先核对来源。
 
 ## 跨多批导出找出以前没见过的门店

@@ -2,6 +2,35 @@
 
 Use these self-contained examples to test a match key before trusting it with a full export. The sample records are fictional. You can inspect them without an account. Each linked **Run example** opens the paid Apify Actor we maintain. Each sample produces three output rows for $0.0015 at $0.50 per thousand. Check the current price before running a larger job.
 
+## Use a finished Apify dataset
+
+1. Open the [four-row place example](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff/examples/deduplicate-google-maps-by-place-id) to see how two overlapping exports become three places. Compare the [expected rows](#place-id-across-overlapping-areas) with your own export's columns.
+2. For a real export, open the [Actor in Apify Console](https://console.apify.com/actors/GeC5XKcBOjhf1NbHO). Start with a fresh input and turn off **Try sample data**. Choose a completed run's output under **Current Apify datasets**. Leave **JSON rows or CSV text** and both previous-data fields empty. You can include other finished datasets that share the same key.
+3. Set **Match by** to the exact column name or names. The default `id` would reject all four place rows because those rows use `placeId`. Review the charge limit before running. A batch of 2,000 distinct locations costs $1 at the listed rate, even if all are unchanged.
+4. Check **SUMMARY** for rejected rows and **ISSUES** for disagreements. Only use **CLEAN.csv** after verifying the result. Original datasets are read-only.
+
+| Export | Match by | Common mistake |
+| --- | --- | --- |
+| Overlapping map searches | `placeId` | The same business name can appear at multiple addresses. |
+| Inventory | `sku` within one catalog | Two stores can assign the same SKU to different items. Add a store key when needed. |
+| One job board | `companyName`, `id`, `location` | Matching on title loses jobs in other cities. Use the general preset for these exact column names. |
+
+### Input for an Apify integration
+
+Apify can pass the output of a successful source run to another Actor. The integration form for our Actor starts with the source dataset variable and `demo` off. Change the default key to fit the source. For the place example, the input should look like this.
+
+```json
+{
+  "datasetIds": ["{{resource.defaultDatasetId}}"],
+  "keys": ["placeId"],
+  "demo": false
+}
+```
+
+The variable only works in the [Apify integration form](https://docs.apify.com/integrations/actors). For a one-time run, use the dataset picker. Each trigger processes the current dataset independently and can incur a new charge. Check the event and budget before enabling an integration. The $0.01 cap in this repository's n8n files does not apply here. For a cumulative list of known locations, see the [two-pass example](unseen-map-places.md).
+
+We checked the input locally by substituting a fictional dataset ID. No live trigger was used.
+
 ## SKU across inventory files
 
 [Input JSON](../samples/merge-inventory-csv-by-sku.json) · [Run example](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff/examples/merge-inventory-csv-by-sku)
