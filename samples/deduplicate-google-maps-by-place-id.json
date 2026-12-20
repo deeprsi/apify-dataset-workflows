@@ -1,0 +1,42 @@
+{
+  "keys": [
+    "placeId"
+  ],
+  "sources": [
+    {
+      "name": "north",
+      "rows": [
+        {
+          "placeId": "sample-n1",
+          "title": "Harbor Bakery",
+          "street": "1 Demo Road",
+          "totalScore": 4.6
+        },
+        {
+          "placeId": "sample-n2",
+          "title": "Harbor Bakery",
+          "street": "2 Demo Road",
+          "totalScore": 4.5
+        }
+      ]
+    },
+    {
+      "name": "center",
+      "rows": [
+        {
+          "placeId": "sample-n1",
+          "title": "Harbor Bakery",
+          "street": "1 Demo Road",
+          "totalScore": 4.7,
+          "categoryName": "Bakery"
+        },
+        {
+          "placeId": "sample-c1",
+          "title": "Juniper Books",
+          "street": "3 Demo Road",
+          "totalScore": 4.9
+        }
+      ]
+    }
+  ]
+}

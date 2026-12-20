@@ -1,0 +1,126 @@
+{
+  "name": "Compare SKU prices with Apify",
+  "nodes": [
+    {
+      "id": "begin",
+      "name": "Run example",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "data",
+      "name": "Two SKU snapshots",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        250,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"keys\": [\n    \"sku\"\n  ],\n  \"sources\": [\n    {\n      \"name\": \"today\",\n      \"csv\": \"sku,price\\nA1,99\\nB2,25\\nC3,60\"\n    }\n  ],\n  \"previous\": [\n    {\n      \"sku\": \"A1\",\n      \"price\": \"105\"\n    },\n    {\n      \"sku\": \"B2\",\n      \"price\": \"25\"\n    }\n  ]\n}",
+        "options": {}
+      }
+    },
+    {
+      "id": "diff",
+      "name": "Compare on Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/GeC5XKcBOjhf1NbHO/run-sync-get-dataset-items?maxTotalChargeUsd=0.01&timeout=90",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 100000
+        }
+      }
+    },
+    {
+      "id": "price",
+      "name": "Only changed prices",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        750,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "hasChange",
+              "leftValue": "={{ $json._merge.delta.price?.before != null && $json._merge.delta.price?.after != null && !$json._merge.conflict }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Run example": {
+      "main": [
+        [
+          {
+            "node": "Two SKU snapshots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Two SKU snapshots": {
+      "main": [
+        [
+          {
+            "node": "Compare on Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare on Apify": {
+      "main": [
+        [
+          {
+            "node": "Only changed prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

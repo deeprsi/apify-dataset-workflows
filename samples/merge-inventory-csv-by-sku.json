@@ -1,0 +1,18 @@
+{
+  "keys": [
+    "sku"
+  ],
+  "sources": [
+    {
+      "name": "catalog",
+      "csv": "sku,product,price\nA1,Desk,99\nB2,Lamp,25"
+    },
+    {
+      "name": "warehouse",
+      "map": {
+        "code": "sku"
+      },
+      "csv": "code,price,stock\nA1,109,4\nC3,60,2"
+    }
+  ]
+}

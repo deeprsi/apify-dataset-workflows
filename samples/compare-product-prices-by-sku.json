@@ -1,0 +1,21 @@
+{
+  "keys": [
+    "sku"
+  ],
+  "sources": [
+    {
+      "name": "today",
+      "csv": "sku,price\nA1,99\nB2,25\nC3,60"
+    }
+  ],
+  "previous": [
+    {
+      "sku": "A1",
+      "price": "105"
+    },
+    {
+      "sku": "B2",
+      "price": "25"
+    }
+  ]
+}

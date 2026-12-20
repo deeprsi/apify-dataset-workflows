@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Price diff · Compare two CSV files by SKU</title>
+<style>
+:root{color-scheme:light;--ink:#192f2b;--muted:#566761;--bg:#f3f6f2;--line:#d9e2da;--green:#0a624f;--paper:#fff;--mint:#e1f5e9;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}
+main,header,footer{width:min(1080px,93%);margin:auto}
+header,footer,.bar,.group,.buttons,.filters{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;letter-spacing:-.4px}
+.logo svg{display:block;border-radius:10px}
+.local{font-size:13px;color:var(--green);display:flex;align-items:center;gap:7px}
+.local:before{content:'';width:7px;height:7px;background:#168257;border-radius:50%}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,4.6vw,46px);letter-spacing:-.05em;line-height:1.18;font-weight:650;margin-bottom:9px}
+.intro{margin:30px 0 21px}.intro p,.sub,small,footer{color:var(--muted)}
+h2{font-size:20px;letter-spacing:-.55px}
+button,input,textarea{font:inherit;color:inherit}
+button,.action{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #cbd8cf;border-radius:9px;background:white;color:var(--ink);font-size:14px;font-weight:600;padding:9px 15px}
+button:disabled{opacity:.57;cursor:default}
+button:enabled:hover,.action:hover{background:#f0f6f1;border-color:#9fb9ab}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #67bb9c;outline-offset:2px}
+button.primary,.action{padding:12px 20px;background:var(--green);border-color:var(--green);color:white;text-decoration:none}
+button.primary:enabled:hover,.action:hover{background:#084f40;color:#fff}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 3px #1e513306;padding:22px;margin:0 0 18px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.pair>div{min-width:0}
+.tag{background:var(--bg);color:#50655c;font:12px var(--mono);padding:4px 6px;border-radius:5px;margin-right:8px}
+.file{font-size:13px;padding:6px 11px}
+textarea{display:block;resize:vertical;width:100%;min-height:115px;max-height:420px;background:#f9fbf9;border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin-top:10px;white-space:pre;overflow:auto;font:14px/1.6 var(--mono);tab-size:2}
+textarea::placeholder{color:#72847d}
+.settings{padding:16px 0}
+.settings label{font-size:13px;font-weight:600}
+.settings input{width:115px;font:14px var(--mono);border:1px solid #cbd8cf;border-radius:7px;padding:8px 10px;margin-left:6px}
+.link{color:var(--green);border-color:transparent;background:transparent;padding:6px;font-size:13px}
+.sub,footer{font-size:13px}
+#feedback{font-size:14px}
+#feedback.error{margin-top:14px;background:#fff1eb;color:#892d0c;border-radius:8px;padding:11px;overflow-wrap:anywhere}
+#tools{margin-bottom:15px}
+.filters{justify-content:flex-start;gap:7px;padding:0 0 16px}
+.filters button{font-size:13px;border-radius:22px;padding:6px 12px;font-weight:500;gap:8px}
+.filters strong{font:600 13px var(--mono)}
+.filters [aria-pressed=true]{color:#fff;background:var(--green);border-color:var(--green)}
+.tablebox{border:1px solid var(--line);border-radius:10px;overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:left;table-layout:fixed;font-size:14px}
+th{background:#f5f8f4;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+td,th{padding:11px 14px;vertical-align:top;overflow-wrap:anywhere}
+td{border-top:1px solid #e5ebe6;font:14px/1.5 var(--mono);white-space:pre-wrap}
+td.old{color:#61736b}
+td .badge{display:inline-block;font:600 12px/1.5 system-ui;padding:3px 9px;border-radius:6px;background:#edf1ed;color:#425c52}
+td .changed{color:#08513d;background:var(--mint)}td .new{background:#e7f1ff;color:#275a8b}td .absent{background:#fff1db;color:#77421c}
+td.empty, .missing{color:var(--muted);font:14px system-ui}
+#pager{margin-top:14px;font-size:13px;color:var(--muted)}
+#pager button{padding:4px 10px;font-size:13px}
+details{margin:18px 0;font-size:14px;color:var(--muted)}summary{cursor:pointer;font-weight:600;color:var(--ink)}details p{margin:8px 0}
+a{color:var(--green);text-underline-offset:3px}
+.more{border-top:1px solid #cbd9cf;padding:22px 0 5px;align-items:center}.more p{max-width:675px;margin-top:4px;color:var(--muted);font-size:14px}
+footer{padding:24px 0 36px}
+[hidden]{display:none!important}
+@media(max-width:730px){header{padding:15px 0}.intro{margin:22px 0 16px}.pair{grid-template-columns:1fr;gap:14px}.panel{padding:15px}.group,.buttons{gap:7px}.settings .group{width:100%;justify-content:flex-start;gap:16px}.settings label{display:flex;flex-direction:column;gap:5px}.settings input{margin:0}.settings .buttons{width:100%}.primary{flex:1}td,th{padding:10px 7px}.tablebox table{font-size:12px}td{font-size:12px}td .badge{font-size:11px;padding:3px 4px}th{font-size:11px}th:first-child{width:20%}th:last-child{width:31%}.local{font-size:12px}.more{gap:16px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" role="img" aria-label="Two converging rows"><rect width="34" height="34" fill="#0a624f"/><path stroke="#d2f7a1" stroke-width="3" stroke-linecap="round" fill="none" d="M7 9h6l8 8h6M7 25h6l8-8"/><circle cx="25" cy="17" r="3" fill="#fff"/></svg>Price diff</div>
+<span class="local">Local only · No uploads</span>
+</header>
+<main>
+<div class="intro"><h1>What changed in your price list?</h1>
+<p>Match two CSV files by SKU. See old and new prices side by side, then save the rows you need.</p></div>
+<section class="panel" aria-label="Input files">
+<div class="pair">
+<div><div class="bar"><label for="before"><span class="tag">01</span><b>Previous CSV</b></label><button class="file" data-load="before">Open CSV</button></div>
+<textarea id="before" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" placeholder="Paste the older export with headers"></textarea></div>
+<div><div class="bar"><label for="after"><span class="tag">02</span><b>Current CSV</b></label><button class="file" data-load="after">Open CSV</button></div>
+<textarea id="after" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" placeholder="Paste the newer export with headers"></textarea></div>
+</div>
+<div class="bar settings">
+<div class="group">
+<label for="key">Match by<input id="key" value="sku" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+<label for="value">Compare<input id="value" value="price" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+</div>
+<div class="buttons"><button id="sample" class="link">Use sample</button><button id="clear" class="link">Clear</button><button class="primary" id="compare">Compare files</button></div>
+</div>
+<p class="sub">UTF-8 CSV · 1 MB, 10,000 rows and 100 columns per file · Use the same currency and units. Text differences such as 9 and 9.00 count.</p>
+<p id="feedback" role="alert" aria-live="polite"></p>
+</section>
+<section id="report" class="panel" hidden aria-label="Comparison results">
+<div class="bar" id="tools"><h2 id="results">Price comparison</h2><button id="download">Download view (.csv)</button></div>
+<div id="filters" class="filters" role="group" aria-label="Filter results"></div>
+<div class="tablebox" role="region" tabindex="0" aria-label="Comparison table">
+<table><thead><tr><th id="keyHead" scope="col">SKU</th><th scope="col">Previous</th><th scope="col">Current</th><th scope="col">Status</th></tr></thead>
+<tbody id="rows"></tbody></table>
+</div>
+<div class="bar" id="pager"><span id="range" role="status"></span><div class="buttons"><button id="prev">Previous</button><button id="next">Next</button></div></div>
+</section>
+<details><summary>How matches and downloads work</summary>
+<p>Use one unique, nonempty key and a value in each row. Header names and IDs are case sensitive. Outer spaces are trimmed. Repeated IDs stop the comparison so you can resolve them first. Leading zeroes are significant. Changes are text comparisons. The tool does no currency conversion.</p>
+<p>“Absent” means a key appears only in the older file. Check for incomplete exports before removing an item. Downloads include every row of the selected view, across all pages. Formula-like text is prefixed with an apostrophe. Import identifier columns as text in spreadsheets to preserve leading zeroes.</p>
+<p>Both files stay in this browser tab. There is no analytics, server upload or saved history. Close the tab or clear the inputs after use. External links open only on request and contain none of your rows.</p>
+</details>
+<div class="bar more"><div><h2>Need to compare Apify runs?</h2><p>Our paid Apify Actor can read two completed datasets, match composite keys and report conflicts. It costs $0.50 per 1,000 output rows, including unchanged rows. This local tool is free.</p></div>
+<a class="action" href="https://apify.com/keyed_center_xnz/dataset-merge-validate-diff/examples/compare-product-prices-by-sku" target="_blank" rel="noopener noreferrer">See the Apify example ↗</a></div>
+</main>
+<footer><span>Price diff · Offline CSV utility</span><a href="https://github.com/deeprsi/apify-dataset-workflows" target="_blank" rel="noopener noreferrer">Get the n8n workflow and samples ↗</a></footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const names={all:'All',changed:'Changed',new:'New',absent:'Absent',same:'Unchanged'};
+const pageSize=50, maxBytes=1000000;
+let all=[],visible=[],page=0,view='all',key='',value='',isExample=false,revision=0;
+function parseCSV(raw,label){
+    const fail=reason=>{throw Error(label+' CSV · '+reason);};
+    if(new TextEncoder().encode(raw).length>maxBytes)fail('File exceeds 1 MB. Split it by key.');
+    let text=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+    if(text.includes('\0'))fail('Use UTF-8 text separated by commas.');
+    const rows=[];
+    let cells=[],field='',quoted=false,closed=false,started=false;
+    function finish(){cells.push(field.trim());field='';closed=false;if(cells.length>100)fail('Select at most 100 columns.');}
+    for(let i=0;i<=text.length;i++){
+        const c=i===text.length?'\n':text[i];
+        if(quoted){
+            if(c==='"'){
+                if(text[i+1]==='"'){field+='"';i++;}
+                else{quoted=false;closed=true;}
+            } else field+=c;
+            continue;
+        }
+        if(c==='\n'){
+            if(started){finish();rows.push(cells);if(rows.length>10001)fail('Split files above 10,000 rows.');}
+            cells=[];field='';started=false;
+            continue;
+        }
+        started=true;
+        if(c===','){finish();continue;}
+        if(closed)fail('Unexpected character after a closing quote in record '+(rows.length+1)+'.');
+        if(c==='"'){
+            if(field.length)fail('Unexpected quote in record '+(rows.length+1)+'.');
+            quoted=true;
+        }else field+=c;
+    }
+    if(quoted)fail('Close the last quoted field.');
+    if(rows.length<2)fail('Include a header and at least one data row.');
+    const heads=rows.shift();
+    if(heads.some(h=>!h)||new Set(heads).size!==heads.length)fail('Use unique, nonempty headers.');
+    const a=heads.indexOf(key),b=heads.indexOf(value);
+    if(a<0||b<0)fail('Check the column name “'+(a<0?key:value)+'”. Header names are case sensitive.');
+    const result=new Map();
+    rows.forEach((row,index)=>{
+        const line='Record '+(index+2)+' ';
+        if(row.length!==heads.length)fail(line+'does not match the header count.');
+        if(!row[a]||!row[b])fail(line+'has an empty match or comparison value.');
+        if(result.has(row[a]))fail(line+'repeats an ID. Resolve duplicate IDs or choose a more specific key.');
+        result.set(row[a],row[b]);
+    });
+    return result;
+}
+function reset(){
+    revision++;all=[];visible=[];isExample=false;
+    $('rows').replaceChildren();$('filters').replaceChildren();$('report').hidden=true;
+    $('feedback').textContent='';$('feedback').className='';
+}
+function warn(message){$('feedback').className='error';$('feedback').textContent=message;}
+function compare(example=false){
+    reset();isExample=example;
+    key=$('key').value.trim();value=$('value').value.trim();
+    if(!key||!value||key===value)return warn('Choose two different column names.');
+    try{
+        const old=parseCSV($('before').value,'Previous'),now=parseCSV($('after').value,'Current');
+        for(const [id,x] of now){
+            const was=old.get(id);
+            all.push([id,was,x,was===undefined?'new':was===x?'same':'changed']);
+        }
+        for(const [id,x] of old)if(!now.has(id))all.push([id,x,undefined,'absent']);
+        const counts={all:all.length,changed:0,new:0,absent:0,same:0};
+        for(const row of all)counts[row[3]]++;
+        if(!counts.changed&&!counts.same)warn('No matching IDs. Check your key, source and date range before using the result.');
+        $('results').textContent=(isExample?'Sample · ':'')+value+' by '+key;
+        $('keyHead').textContent=key;
+        for(const [id,name] of Object.entries(names)){
+            const button=document.createElement('button'),number=document.createElement('strong');
+            number.textContent=counts[id].toLocaleString('en-US');button.dataset.view=id;
+            button.append(name,number);button.addEventListener('click',()=>filter(id));
+            $('filters').append(button);
+        }
+        $('report').hidden=false;filter('all');
+    } catch(e){warn(e.message);}
+}
+function filter(id){
+    view=id;page=0;visible=view==='all'?all:all.filter(r=>r[3]===view);
+    for(const btn of $('filters').children)btn.setAttribute('aria-pressed',String(btn.dataset.view===view));
+    render();
+}
+function render(){
+    const rows=$('rows');rows.replaceChildren();
+    const start=page*pageSize,end=Math.min(visible.length,start+pageSize);
+    for(const row of visible.slice(start,end)){
+        const tr=rows.insertRow();
+        for(let j=0;j<3;j++){
+            const cell=tr.insertCell();cell.textContent=row[j]??'—';
+            if(row[j]===undefined)cell.className='missing';else if(j===1)cell.className='old';
+        }
+        const badge=document.createElement('span');
+        badge.className='badge '+row[3];badge.textContent=names[row[3]];tr.insertCell().append(badge);
+    }
+    if(!visible.length){
+        const cell=rows.insertRow().insertCell();cell.colSpan=4;cell.className='empty';
+        cell.textContent='No rows in this view.';
+    }
+    $('range').textContent=visible.length?(start+1)+'–'+end+' of '+visible.length+' rows':'0 rows';
+    $('download').disabled=!visible.length;$('prev').disabled=page===0;$('next').disabled=end>=visible.length;
+    $('prev').parentElement.hidden=visible.length<=pageSize;
+}
+function exportView(){
+    const safe=x=>{
+        let s=String(x??'');
+        if(/^[\s\uFEFF]*[=+@\-＝＋＠－]/u.test(s))s="'"+s;
+        return '"'+s.replaceAll('"','""')+'"';
+    };
+    const rows=[['match_key','previous_value','current_value','status'],...visible.map(r=>[...r.slice(0,3),names[r[3]]])];
+    const csv='\uFEFF'+rows.map(r=>r.map(safe).join(',')).join('\r\n')+'\r\n';
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.download='price-diff-'+view+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+function sample(){
+    $('key').value='sku';$('value').value='price';
+    $('before').value='sku,price\nA1,105\nB2,25';
+    $('after').value='sku,price\nA1,99\nB2,25\nC3,60';compare(true);
+}
+for(const id of ['before','after','key','value'])$(id).addEventListener('input',()=>{
+    if(isExample && (id==='before'||id==='after'))$(id==='before'?'after':'before').value='';
+    reset();
+});
+for(const btn of document.querySelectorAll('[data-load]'))btn.onclick=()=>{
+    const f=document.createElement('input');f.type='file';f.accept='.csv,text/csv';
+    f.onchange=async()=>{
+        if(!f.files.length)return;
+        const file=f.files[0],dest=$(btn.dataset.load);
+        const wasSample=isExample;
+        reset();const rev=revision;
+        if(wasSample){$('before').value='';$('after').value='';}
+        dest.value='';
+        if(file.size>maxBytes)return warn('Choose a CSV no larger than 1 MB.');
+        try{
+            const s=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+            if(rev===revision)dest.value=s;
+        }catch{if(rev===revision)warn('Could not read this file. Save it as UTF-8 CSV.');}
+    };
+    f.click();
+};
+$('sample').onclick=()=>{if(isExample||(!$('before').value&&!$('after').value)||confirm('Replace both inputs with the built-in sample?'))sample();};
+$('compare').onclick=()=>compare();
+$('clear').onclick=()=>{reset();$('before').value='';$('after').value='';$('before').focus();};
+$('prev').onclick=()=>{page--;render();};
+$('next').onclick=()=>{page++;render();};
+$('download').onclick=exportView;
+sample();
+</script>
+</body>
+</html>
