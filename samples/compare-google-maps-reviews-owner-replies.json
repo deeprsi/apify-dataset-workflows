@@ -1,0 +1,28 @@
+{
+  "keys": [
+    "placeId",
+    "reviewId"
+  ],
+  "sources": [
+    {
+      "name": "window-a",
+      "csv": "placeId,reviewId,stars\nnorth,r1,4\nnorth,r2,5\nwest,,3"
+    },
+    {
+      "name": "window-b",
+      "csv": "placeId,reviewId,stars,responseFromOwnerDate\nnorth,r1,4,2026-12-20T10:00:00.000Z\nnorth,r3,3,"
+    }
+  ],
+  "previous": [
+    {
+      "placeId": "north",
+      "reviewId": "r1",
+      "stars": "4"
+    },
+    {
+      "placeId": "north",
+      "reviewId": "r2",
+      "stars": "5"
+    }
+  ]
+}

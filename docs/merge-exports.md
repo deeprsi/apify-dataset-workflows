@@ -12,6 +12,7 @@ Use these self-contained examples to test a match key before trusting it with a 
 | Export | Match by | Common mistake |
 | --- | --- | --- |
 | Overlapping map searches | `placeId` | The same business name can appear at multiple addresses. |
+| Review exports | `placeId`, `reviewId` | Matching by place alone collapses distinct reviews. |
 | Inventory | `sku` within one catalog | Two stores can assign the same SKU to different items. Add a store key when needed. |
 | One job board | `companyName`, `id`, `location` | Matching on title loses jobs in other cities. Use the general preset for these exact column names. |
 
@@ -58,6 +59,23 @@ A name alone would merge both Harbor Bakery branches. In the sample, `sample-n1`
 | sample-c1 | Keep Juniper Books. |
 
 Check the source schema first. The [Compass](https://apify.com/compass/crawler-google-places) and [Kaix](https://apify.com/kaix/google-maps-places-scraper) examples show a placeId field. A file with `place_id` would need a mapping. Rows with missing IDs go to **ISSUES**. Do not guess their identity from a shared brand or phone number.
+
+## Check owner replies in Google Maps reviews
+
+[Inspect the fictional input](../samples/compare-google-maps-reviews-owner-replies.json) · [Run example](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff/examples/compare-google-maps-reviews-owner-replies) · [Check keys offline](../README.md#find-duplicate-keys-across-csv-files)
+
+Imagine a business reviewing two overlapping exports against yesterday's list. The [Compass review data example](https://apify.com/compass/google-maps-reviews-scraper) includes `placeId`, `reviewId` and `responseFromOwnerDate`. Our five fictional rows use just these fields and a star rating. No reviewer names or review text are needed.
+
+| Record | Appears in | Expected result |
+| --- | --- | --- |
+| north / r1 | A1 and B1 | **Changed**. The second file supplies an owner reply date that was absent in the baseline. |
+| north / r2 | A2 | **Unchanged**. It has the same rating as before. |
+| north / r3 | B2 | **Added**. This ID was absent from the supplied baseline. |
+| west / blank | A3 | **ISSUES**. The missing review ID prevents a reliable match. |
+
+The offline checker groups the two current CSVs. To inspect reply dates, run the Apify example with its two-row previous snapshot. It writes three rows at a listed total of $0.0015, including the unchanged one. In **Audit trail**, check the change to `responseFromOwnerDate`. **ISSUES** identifies the incomplete third row of window A.
+
+For real exports, compare the same fields and value types over time. An omitted date column can make an existing reply look new. A later export can also add data the earlier export missed. If two current files contain different nonempty dates, inspect the conflict before deciding which is newer. Keep the original data for review. Nothing here fetches reviews or sends replies.
 
 ## Job postings with the same title
 

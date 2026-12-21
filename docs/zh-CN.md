@@ -1,6 +1,16 @@
-# 按 SKU 对比两份 CSV，找出真正变价的商品
+# 检查 CSV 重复项，按 SKU 对比价格
 
-[英文主页](../README.md) · [下载免费离线工具](https://github.com/deeprsi/apify-dataset-workflows/releases/latest/download/compare-prices.html) · [查看 n8n 工作流](../workflows/compare-sku-prices.json)
+[英文主页](../README.md) · [下载查重工具](https://github.com/deeprsi/apify-dataset-workflows/releases/latest/download/check-csv-keys.html) · [下载比价工具](https://github.com/deeprsi/apify-dataset-workflows/releases/latest/download/compare-prices.html) · [查看 n8n 工作流](../workflows/compare-sku-prices.json)
+
+## 在合并前找出会被误合并的行
+
+1. 在浏览器里打开下载的 [check-csv-keys.html](https://github.com/deeprsi/apify-dataset-workflows/releases/latest/download/check-csv-keys.html)，选 **Reviews**。五行里有三条不同的评论，一行重复，一行缺评论编号。点 **Try placeId** 会把同一家店的三条评论都归进一组。切回地点和评论编号两列，就能保留三条。
+2. 点 **Clear files** 后打开或粘贴一至两份 CSV，点 **Read columns**，选择一列或多列。**Duplicates** 显示重复组，**Missing keys** 定位匹配列不完整的记录。
+3. **Download row numbers** 下载当前筛选的所有页，只包含组号、状态、文件代号和数据行号。表头之后从第 1 行开始数。先检查原始记录再决定合并。
+
+这个工具免费，断网也能使用。每份 UTF-8 逗号分隔文件上限为 1 MB、1 万行数据、100 列。匹配时去掉两端空格，区分大小写，保留前导零。下方只估算相同输入在通用设置下的费用，不会上传文件或启动付费任务。
+
+如果要核对商家回复日期，可以打开我们维护的[付费评论对比示例](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff/examples/compare-google-maps-reviews-owner-replies)。示例额外提供了上次的两条记录。运行输出三行，按当前价格合计 0.0015 美元。r1 多了回复日期，r2 未变，r3 为本次新增。缺少评论编号的行在 **ISSUES** 里。两次导出的字段也要一致，漏导日期会造成误判。示例不会抓取评论或代商家回复。
 
 ## 在本机免费对比
 
@@ -38,7 +48,7 @@ https://raw.githubusercontent.com/deeprsi/apify-dataset-workflows/main/workflows
 
 在 [Apify 集成表单](merge-exports.md#input-for-an-apify-integration)里，上游数据集变量会预填。每次触发都可能收费，需单独检查预算。直接运行和 Apify 集成都不沿用 n8n 模板的 0.01 美元上限。示例用模拟数据集 ID 做了本地验证。
 
-[合并操作指南](merge-exports.md)提供三个例子。合并库存时，先把不同文件的货号列对齐。合并地图结果时，优先使用稳定的地点 ID，别把同名分店合并。合并同一招聘平台的导出时，示例把公司、岗位编号和城市合起来匹配，并分别保留职位页和申请网址。不同平台的岗位编号可能重复，跨平台比较前请先核对来源。
+[合并操作指南](merge-exports.md)还包括库存、门店和招聘信息的例子。合并库存时，先把不同文件的货号列对齐。合并地图结果时，优先使用稳定的地点 ID，别把同名分店合并。合并同一招聘平台的导出时，示例把公司、岗位编号和城市合起来匹配，并分别保留职位页和申请网址。不同平台的岗位编号可能重复，跨平台比较前请先核对来源。
 
 ## 跨多批导出找出以前没见过的门店
 
