@@ -2,6 +2,10 @@
 
 [英文主页](../README.md) · [下载查重工具](https://github.com/deeprsi/apify-dataset-workflows/releases/latest/download/check-csv-keys.html) · [下载比价工具](https://github.com/deeprsi/apify-dataset-workflows/releases/latest/download/compare-prices.html) · [查看 n8n 工作流](../workflows/compare-sku-prices.json)
 
+**[直接预览两份库存表如何合并](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff/examples/merge-inventory-csv-by-sku)** · [查看虚构输入](../samples/merge-inventory-csv-by-sku.json)
+
+目录里 A1 的价格是 99，仓库里同一货号的价格是 109、库存是 4。合并后保留目录价 99，补入库存 4，把两个价格都记进 **ISSUES** 供核查。四行合成三条商品记录。预览免费，运行我们维护的付费工具时，这份示例按当前价格收取 0.0015 美元。无需先下载文件或配置 n8n。
+
 ## 在合并前找出会被误合并的行
 
 1. 在浏览器里打开下载的 [check-csv-keys.html](https://github.com/deeprsi/apify-dataset-workflows/releases/latest/download/check-csv-keys.html)，选 **Reviews**。五行里有三条不同的评论，一行重复，一行缺评论编号。点 **Try placeId** 会把同一家店的三条评论都归进一组。切回地点和评论编号两列，就能保留三条。

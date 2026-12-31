@@ -2,7 +2,11 @@
 
 [中文说明](docs/zh-CN.md) · [CSV key checker](https://github.com/deeprsi/apify-dataset-workflows/releases/latest/download/check-csv-keys.html) · [Price comparison](https://github.com/deeprsi/apify-dataset-workflows/releases/latest/download/compare-prices.html) · [n8n setup](docs/n8n.md)
 
-Two shops can share a name. Two reviews can share a place ID. Try the free offline tools to see which rows would match, then use the examples below if you need a repeatable comparison. All samples are fictional.
+**[Preview a four-row CSV merge on Apify](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff/examples/merge-inventory-csv-by-sku)** · [Inspect the input here](samples/merge-inventory-csv-by-sku.json)
+
+A catalog lists SKU A1 at 99. A warehouse calls it code A1, lists a price of 109 and has four units in stock. The merged row keeps the catalog price, fills in stock and flags both prices in **ISSUES**. Three distinct SKUs come out of four rows.
+
+Opening the example is free. Running it on our paid Actor costs $0.0015 at the listed rate. You can inspect the fictional data without downloading a tool or setting up n8n.
 
 | Task | Start here | Actor charge for one sample run |
 | --- | --- | ---: |
