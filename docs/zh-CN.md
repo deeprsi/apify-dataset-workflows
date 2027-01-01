@@ -6,6 +6,20 @@
 
 目录里 A1 的价格是 99，仓库里同一货号的价格是 109、库存是 4。合并后保留目录价 99，补入库存 4，把两个价格都记进 **ISSUES** 供核查。四行合成三条商品记录。预览免费，运行我们维护的付费工具时，这份示例按当前价格收取 0.0015 美元。无需先下载文件或配置 n8n。
 
+## 找出两次 Google Maps 导出里哪些门店只出现在第二份表
+
+打开[免费离线查重工具](https://github.com/deeprsi/apify-dataset-workflows/releases/latest/download/check-csv-keys.html)，选择 **Places**，按 `placeId` 匹配。四行里共有三家店。
+
+| 筛选 | 门店编号 | 核对结果 |
+| --- | --- | --- |
+| In both | sample-n1 | 两份表的第一行是同一家面包店。 |
+| A only | sample-n2 | 只在 A 表出现。店名相同，分店编号不同。 |
+| B only | sample-c1 | 只在 B 表第二行出现的书店。 |
+
+换用自己的文件时，把早期导出放在 A，近期导出放在 B。点击 **Read columns**，选择 `placeId`，先检查 **Missing keys**。B 表独有只说明 A 表的完整编号中没找到它，不能据此判定新开业。若某个编号只在 B 表内重复两次，**Duplicates** 和 **B only** 都能找到它。
+
+需要合并两份表、核对评分冲突时，可以[免费预览带评分的样例](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff/examples/deduplicate-google-maps-by-place-id)。运行我们维护的付费工具时，三条输出合计 0.0015 美元，只关注一个新增编号也会按三条计费。多次导出的场景见 [n8n 累计历史示例](unseen-map-places.md)。
+
 ## 在合并前找出会被误合并的行
 
 1. 在浏览器里打开下载的 [check-csv-keys.html](https://github.com/deeprsi/apify-dataset-workflows/releases/latest/download/check-csv-keys.html)，选 **Reviews**。五行里有三条不同的评论，一行重复，一行缺评论编号。点 **Try placeId** 会把同一家店的三条评论都归进一组。切回地点和评论编号两列，就能保留三条。

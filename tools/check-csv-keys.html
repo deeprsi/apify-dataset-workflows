@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>CSV key checker · Find duplicates across two files</title>
+<title>CSV key checker · Find duplicates and IDs unique to each file</title>
 <style>
 :root{color-scheme:light;--ink:#172f2a;--soft:#50685f;--green:#08604c;--paper:#fff;--bg:#f3f6f2;--line:#d8e2da;--lime:#dbf6ab;--mint:#e0f5e9;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 *{box-sizing:border-box}
@@ -55,6 +55,7 @@ dd{font-size:30px;line-height:1.25;font-weight:610;letter-spacing:-.04em;font-va
 #skipped.attention{color:#ffca90}
 #tabs{padding:13px 0}
 #tabs button{font-size:13px;padding:6px 11px}
+#viewHint{margin:0 0 12px}
 .tablebox{border:1px solid var(--line);border-radius:10px;overflow:auto}
 table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left}
 th,td{padding:10px 13px;overflow-wrap:anywhere;vertical-align:top}
@@ -89,7 +90,7 @@ th,td{padding:8px 6px;font-size:12px}th:first-child{width:25%}th:nth-child(2){wi
 <span class="local">Free · No uploads</span>
 </header>
 <main>
-<div class="intro"><h1>Which rows would merge?</h1><p>Check one or two CSV files for duplicate IDs and missing keys. Your files stay in this tab.</p></div>
+<div class="intro"><h1>Which rows would merge?</h1><p>Find duplicate IDs and missing keys, or see which IDs appear in just one CSV. Your files stay in this tab.</p></div>
 <div class="row">
 <div class="tabs" role="group" aria-label="Fictional examples"><b class="sub">Try a sample</b>
 <button data-example="places">Places</button><button data-example="reviews">Reviews</button><button data-example="jobs">Jobs</button><button data-example="stock">Inventory</button></div>
@@ -118,7 +119,9 @@ th,td{padding:8px 6px;font-size:12px}th:first-child{width:25%}th:nth-child(2){wi
 <section class="panel" aria-label="Results">
 <div class="row"><h2>Inspect matches</h2><button id="export">Download row numbers</button></div>
 <div id="tabs" class="tabs" role="group" aria-label="Filter matches">
-<button data-tab="repeated">Duplicates</button><button data-tab="missing">Missing keys</button><button data-tab="every">All keys</button></div>
+<button data-tab="repeated">Duplicates</button><button data-tab="missing">Missing keys</button><button data-tab="every">All keys</button>
+<button data-tab="both">In both</button><button data-tab="a-only">A only</button><button data-tab="b-only">B only</button></div>
+<p class="sub" id="viewHint" aria-live="polite"></p>
 <div class="tablebox" tabindex="0" role="region" aria-label="Grouped records"><table>
 <thead><tr><th scope="col">Status</th><th scope="col" id="match">Key</th><th scope="col">Rows in A</th><th scope="col">Rows in B</th></tr></thead>
 <tbody id="rows"></tbody></table></div>
@@ -166,16 +169,24 @@ const demos={
  b:'store,sku,stock\neast,001,6\nwest,001,7\nwest,002,8',
  keys:['store','sku'],alt:['sku'],tip:'Two stores reuse SKU 001. The SKU 1 belongs to a different item.'}
 };
-const labels={repeated:'Duplicates',missing:'Missing keys',every:'All keys'};
+const labels={repeated:'Duplicates',missing:'Missing keys',every:'All keys',both:'In both','a-only':'A only','b-only':'B only'};
+const explanations={
+ repeated:'A key appears more than once, even if all its rows are in one file.',
+ missing:'These rows lack at least one key field. All other views exclude them.',
+ every:'Each group has a complete key. Check the row numbers for all matches.',
+ both:'Each key occurs in A and B. Other columns can still differ.',
+ 'a-only':'These keys appear only in A. An incomplete B export can hide a match.',
+ 'b-only':'These keys appear only in B. An incomplete A export can hide a match.'
+};
 const fmt=n=>n.toLocaleString('en-US');
 const max=1000000,pageSize=30;
-let example='',tables=[],selected=[],groups=[],gaps=[],repeats=[],page=0,tab='repeated';
+let example='',tables=[],selected=[],groups=[],gaps=[],repeats=[],byFile={},page=0,tab='repeated';
 let pending=0,version=0;
 function clearOutput(){
  $('result').hidden=$('config').hidden=true;
  $('rows').replaceChildren();$('settings').textContent='';$('estimate').textContent='';
  $('match').textContent='Key';$('config').open=false;
- groups=[];gaps=[];repeats=[];page=0;
+ groups=[];gaps=[];repeats=[];byFile={};page=0;
 }
 function invalidate(){
  version++;tables=[];selected=[];$('choice').hidden=true;
@@ -287,6 +298,10 @@ function update(){
    });
  }
  groups=Array.from(found.values());repeats=groups.filter(g=>g.A.length+g.B.length>1);
+ if(tables.length===2){
+   byFile={both:[],'a-only':[],'b-only':[]};
+   for(const g of groups)byFile[g.A.length?(g.B.length?'both':'a-only'):'b-only'].push(g);
+ }
  $('total').textContent=fmt(n);$('distinct').textContent=fmt(groups.length);
  $('extra').textContent=fmt(extra);$('skipped').textContent=fmt(gaps.length);
  $('skipped').classList.toggle('attention',gaps.length>0);
@@ -295,14 +310,16 @@ function update(){
  $('config').hidden=!groups.length;$('settings').textContent=JSON.stringify({keys:selected,demo:false},null,2);
  show(repeats.length?'repeated':gaps.length?'missing':'every');
 }
-function inView(id){return id==='repeated'?repeats:id==='missing'?gaps:groups;}
+function inView(id){return id==='repeated'?repeats:id==='missing'?gaps:id==='every'?groups:byFile[id];}
 function show(id){
  tab=id;page=0;
  for(const b of $('tabs').children){
-   const t=b.dataset.tab;
+   const t=b.dataset.tab,items=inView(t);
+   b.hidden=!items;
    b.setAttribute('aria-pressed',String(tab===t));
-   b.textContent=labels[t]+' · '+fmt(inView(t).length);
+   b.textContent=items?labels[t]+' · '+fmt(items.length):labels[t];
  }
+ $('viewHint').textContent=explanations[tab]+(byFile[tab]&&gaps.length?' Review missing keys before relying on these counts.':'');
  $('match').textContent=tab==='missing'?'Missing columns':selected.join(' + ');render();
 }
 function statusFor(g){return g.missing?'Missing':g.A.length+g.B.length>1?'Repeated':'Single';}
@@ -321,7 +338,7 @@ function render(){
  }
  if(!list.length){
    const td=body.insertRow().insertCell();td.colSpan=4;
-   td.textContent=tab==='missing'?'Every row has a complete key.':tab==='repeated'?'No duplicate groups for these columns.':'No complete keys. Check the missing rows.';
+   td.textContent=tab==='missing'?'Every row has a complete key.':tab==='repeated'?'No duplicate groups for these columns.':byFile[tab]?'No complete keys match this filter.':'No complete keys. Check the missing rows.';
  }
  $('export').disabled=!list.length;
  const unit=tab==='missing'?'row':'group';

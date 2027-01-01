@@ -10,6 +10,7 @@ Opening the example is free. Running it on our paid Actor costs $0.0015 at the l
 
 | Task | Start here | Actor charge for one sample run |
 | --- | --- | ---: |
+| See which Google Maps place IDs appear only in the second CSV | [Compare two exports by place ID](#compare-two-google-maps-csv-exports-by-place-id) | Free |
 | Find duplicate and incomplete keys in one or two CSVs | [Offline key checker](#find-duplicate-keys-across-csv-files) | Free |
 | Compare two CSV files on your device | [Offline browser tool](#compare-two-csv-files-offline) | Free |
 | Clean a finished Apify dataset without n8n | [Pick a dataset and match key](docs/merge-exports.md#use-a-finished-apify-dataset) | $0.0015 for 3 places |
@@ -19,6 +20,20 @@ Opening the example is free. Running it on our paid Actor costs $0.0015 at the l
 | Find new places without forgetting older locations | [Google Maps export workflow](docs/unseen-map-places.md) | $0.002 |
 
 The dataset guide and three n8n workflows use the [paid Apify Actor we maintain](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff). The files are free to inspect. All three n8n workflows start manually and cap the Actor at $0.01 per execution. Direct runs on Apify have their own spending limit.
+
+## Compare two Google Maps CSV exports by place ID
+
+Open the [offline CSV checker](https://github.com/deeprsi/apify-dataset-workflows/releases/latest/download/check-csv-keys.html) and select **Places**. Two searches return four rows. Matching by name would combine two branches of Harbor Bakery. Keep `placeId` selected and try the three filters.
+
+| Filter | Place ID | What to check |
+| --- | --- | --- |
+| In both | sample-n1 | The same bakery appears in row 1 of each export. |
+| A only | sample-n2 | A second branch shares the bakery name but has a different ID. |
+| B only | sample-c1 | Juniper Books appears in row 2 of the second export. |
+
+For your files, put the earlier export in A and the later one in B. Choose **Read columns**, select `placeId` and check **Missing keys** first. **B only** means absent from the complete keys in A. A business may have been left out of an earlier export. A key repeated twice within B can appear under both **Duplicates** and **B only**.
+
+To merge the rows and review a rating conflict, [preview the extended example on Apify](https://apify.com/keyed_center_xnz/dataset-merge-validate-diff/examples/deduplicate-google-maps-by-place-id). Previewing is free. Running it on our paid Actor costs $0.0015 for all three output rows, even if you only care about one. For more than two exports, [compare against a cumulative history in n8n](docs/unseen-map-places.md).
 
 ## Find duplicate keys across CSV files
 
